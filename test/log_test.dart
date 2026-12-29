@@ -206,5 +206,5 @@ void main() {
     );
     check(await received.future.timeout(const Duration(seconds: 5)))
         .equals('<14>café €\u0000');
-  });
+  }, testOn: 'vm');
 }
