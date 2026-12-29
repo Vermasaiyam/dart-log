@@ -63,9 +63,10 @@ class SyslogHandler extends Handler {
     if (addresses.isEmpty) {
       throw FileSystemException('$host:$port not found');
     }
-    _address = addresses.first;
+    final address = addresses.first;
+    _address = address;
     _socket = await RawDatagramSocket.bind(
-      _address!.type == InternetAddressType.IPv6
+      address.type == InternetAddressType.IPv6
           ? InternetAddress.anyIPv6
           : InternetAddress.anyIPv4,
       0,
