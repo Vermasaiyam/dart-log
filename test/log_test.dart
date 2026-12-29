@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -192,17 +193,18 @@ void main() {
       0,
     );
     addTearDown(server.close);
-    final received = server
-        .firstWhere((event) => event == RawSocketEvent.read)
-        .then((_) => utf8.decode(server.receive()!.data));
+    final received = Completer<String>();
+    server.listen((_) {
+      final datagram = server.receive();
+      if (datagram != null) received.complete(utf8.decode(datagram.data));
+    });
     final handler = SyslogHandler(host: '::1', port: server.port);
     await handler.open();
     addTearDown(handler.close);
     handler.dispatch(
       Record(logger: Logger.root, level: Level.info, message: 'café €'),
     );
-    check(
-      await received.timeout(const Duration(seconds: 5)),
-    ).equals('<14>café €\u0000');
+    check(await received.future.timeout(const Duration(seconds: 5)))
+        .equals('<14>café €\u0000');
   });
 }
